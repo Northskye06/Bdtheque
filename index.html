@@ -227,6 +227,7 @@ h1{font:700 clamp(34px,6vw,54px)/1.05 var(--caps);letter-spacing:.04em;color:var
     <div class="acts">
       <button class="btn gold" id="cRead">Lire</button>
       <button class="btn" id="cStart">Depuis le début</button>
+      <button class="btn" id="cEdit">Modifier</button>
       <button class="btn del" id="cDel">Retirer</button>
     </div>
   </div>
@@ -244,6 +245,7 @@ h1{font:700 clamp(34px,6vw,54px)/1.05 var(--caps);letter-spacing:.04em;color:var
   <section>
     <h4>Stockage</h4>
     <div id="stTxt"></div><div class="gauge big"><i id="stG"></i></div><small id="stNote"></small>
+    <div id="stDet" style="margin-top:12px;font-size:15px;color:var(--mute)">Analyse du stockage…</div>
   </section>
   <section>
     <h4>Sauvegarde</h4>
@@ -432,7 +434,7 @@ async function openCard(b, el) {
   $('#cGauge').style.width = pct + '%';
   $('#cRead').textContent = p > 0 ? 'Reprendre' : 'Lire';
   $('#cStart').style.display = p > 0 ? '' : 'none';
-  $('#cDel').style.display = b.emb ? 'none' : ''; $('#cDel').textContent = 'Retirer';
+  $('#cDel').style.display = $('#cEdit').style.display = b.emb ? 'none' : ''; $('#cDel').textContent = 'Retirer';
   $('#cImg').src = await coverOf(b);
   setTimeout(() => $('#card').classList.add('on'), 180);
 }
@@ -441,6 +443,11 @@ $('#cardX').onclick = closeCard;
 $('#card').onclick = e => { if (e.target.id === 'card') closeCard(); };
 $('#cRead').onclick = () => { const b = cardBook; closeCard(); openBook(b); };
 $('#cStart').onclick = () => { const b = cardBook; store.set('p:' + b.id, 0); closeCard(); openBook(b); };
+$('#cEdit').onclick = async () => {
+  const b = cardBook; closeCard();
+  const m = await askMeta({ ...b, serie: b.serie || '' });
+  const { cover, ...rest } = m; await putBook({ ...rest, cover: b.cover }); renderLib();
+};
 $('#cDel').onclick = async () => {
   if (!delArmed) { delArmed = true; $('#cDel').textContent = 'Confirmer le retrait'; return; }
   const b = cardBook; closeCard(); await delBook(b); renderLib();
@@ -518,7 +525,10 @@ async function importImages(name, sources) {
     free?.();
   }
   meta.n = n; jobDone();
-  await putBook(await askMeta(meta));
+  await putBook(meta); // rangé tout de suite : rien n'est perdu si l'appli se ferme pendant la saisie des infos
+  renderLib();
+  const m = await askMeta(meta);
+  await putBook(m);
 }
 async function bitmap(blob) { const b = await createImageBitmap(blob); return { el: b, w: b.width, h: b.height, free: () => b.close() }; }
 async function importPDF(file) {
@@ -580,7 +590,7 @@ addEventListener('dragover', e => e.preventDefault());
 addEventListener('drop', e => { e.preventDefault(); dragN = 0; $('#drop').classList.remove('on'); importFiles(e.dataTransfer.files); });
 
 /* ---------- Réglages, stockage, sauvegarde ---------- */
-const fmtB = n => n >= 1e9 ? (n / 1e9).toLocaleString('fr', { maximumFractionDigits: 1 }) + ' Go' : Math.max(0.1, n / 1e6).toLocaleString('fr', { maximumFractionDigits: n < 1e7 ? 1 : 0 }) + ' Mo';
+const fmtB = n => !n ? '0 Mo' : n >= 1e9 ? (n / 1e9).toLocaleString('fr', { maximumFractionDigits: 1 }) + ' Go' : Math.max(0.1, n / 1e6).toLocaleString('fr', { maximumFractionDigits: n < 1e7 ? 1 : 0 }) + ' Mo';
 const sizeOf = b => b.bytes || (b.emb ? Math.round((document.getElementById('p-' + b.id)?.textContent.length || 0) * .75) : 0);
 const inFrame = (() => { try { return window.top !== window; } catch (e) { return true; } })();
 async function openPrefs() {
@@ -592,6 +602,7 @@ async function openPrefs() {
   $('#stTxt').textContent = q ? `${fmtB(u)} utilisés · ${fmtB(Math.max(0, q - u))} encore disponibles pour l'appli` : 'Information indisponible sur ce navigateur.';
   $('#stG').style.width = q ? Math.min(100, u / q * 100).toFixed(1) + '%' : '0';
   $('#stNote').textContent = pers ? 'Stockage protégé : le système ne l\'effacera pas de lui-même.' : 'Stockage non protégé : en cas de manque de place, le système peut le libérer. Garde tes sauvegardes à jour.';
+  analyse();
   const groups = {};
   books.forEach(b => (groups[b.serie || 'Albums isolés'] ||= []).push(b));
   const ex = $('#exList'); ex.innerHTML = '';
@@ -616,6 +627,54 @@ async function openPrefs() {
     };
     ex.append(row);
   });
+}
+// Détail du stockage : albums, fichiers de l'appli, pages orphelines (import interrompu)
+async function analyse() {
+  const det = $('#stDet');
+  try {
+    const stored = await allStored(), ids = new Set(stored.map(b => b.id));
+    const keys = await tx('pages', 'readonly', t => t.objectStore('pages').getAllKeys());
+    const orph = {};
+    keys.forEach(k => { const id = String(k).split(':')[0]; if (!ids.has(id)) (orph[id] ||= []).push(k); });
+    let orphBytes = 0, orphPages = 0;
+    for (const id in orph) {
+      const vals = await tx('pages', 'readonly', t => t.objectStore('pages').getAll(IDBKeyRange.bound(id + ':', id + ':\uffff')));
+      vals.forEach(v => { orphBytes += v?.b?.byteLength || v?.size || 0; orphPages++; });
+    }
+    const albBytes = stored.reduce((s, b) => s + (b.bytes || 0), 0);
+    let appBytes = 0;
+    try { for (const k of await caches.keys()) { const c = await caches.open(k); for (const r of await c.keys()) { const res = await c.match(r); appBytes += (await res.blob()).size; } } } catch (e) {}
+    det.innerHTML = '';
+    const line = t => { const d = document.createElement('div'); d.textContent = t; det.append(d); };
+    line(`Albums : ${stored.length} · ${fmtB(albBytes)}`);
+    if (appBytes) line(`Fichiers de l'appli (polices, encodeur, lecteur PDF) : ${fmtB(appBytes)}`);
+    if (orphPages) {
+      line(`Pages sans album (import interrompu ou fiche perdue) : ${orphPages} pages · ${fmtB(orphBytes)}`);
+      const rec = document.createElement('button'); rec.className = 'btn gold'; rec.style.margin = '8px 10px 0 0'; rec.textContent = 'Récupérer en albums';
+      rec.onclick = async () => {
+        rec.disabled = true; rec.textContent = 'Récupération…';
+        let k = 0;
+        for (const id in orph) {
+          const idx = orph[id].map(x => +String(x).split(':')[1]).filter(n => !isNaN(n)).sort((a, b) => a - b);
+          if (!idx.length) continue;
+          const n = idx[idx.length - 1] + 1, first = await unpack(await tx('pages', 'readonly', t => t.objectStore('pages').get(id + ':' + idx[0])));
+          let cover = first;
+          try { const bm = await createImageBitmap(first); cover = await encode(bm, bm.width, bm.height, COVER); bm.close(); } catch (e) {}
+          await putBook({ id, titre: 'Album récupéré ' + (++k), serie: 'Albums récupérés', tome: k, auteurs: '', n, wide: [], cover, added: Date.now(), bytes: 0 });
+        }
+        $('#prefs').classList.remove('on'); renderLib();
+      };
+      det.append(rec);
+      const b = document.createElement('button'); b.className = 'btn del'; b.style.marginTop = '8px'; b.textContent = 'Nettoyer';
+      b.onclick = async () => {
+        b.disabled = true; b.textContent = 'Nettoyage…';
+        await tx('pages', 'readwrite', t => { for (const id in orph) t.objectStore('pages').delete(IDBKeyRange.bound(id + ':', id + ':\uffff')); });
+        b.textContent = 'Nettoyé'; setTimeout(openPrefs, 600);
+      };
+      det.append(b);
+    }
+    line('Le reste correspond à la gestion interne du navigateur ; il diminue quand le système compacte ses données.');
+  } catch (e) { det.textContent = 'Analyse impossible sur ce navigateur.'; }
 }
 $('#prefBtn').onclick = openPrefs;
 $('#pX').onclick = () => $('#prefs').classList.remove('on');
