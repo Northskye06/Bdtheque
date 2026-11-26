@@ -144,6 +144,25 @@ h1{font:700 clamp(34px,6vw,54px)/1.05 var(--caps);letter-spacing:.04em;color:var
   header{grid-template-columns:minmax(0,1fr)}.brand{grid-column:1}.side-candles{display:none}
   .row{min-height:290px}.spine{--h:250px}}
 
+/* Réglages */
+.tools .ghost{display:inline-flex;align-items:center;height:44px;padding:0 18px;border-radius:3px;font:600 14px var(--caps);letter-spacing:.06em;color:var(--gold2);border:1px solid #6b5228;background:#0d0b09aa}
+#prefs{position:fixed;inset:0;z-index:8;display:none;place-items:center;padding:16px;background:#000b;backdrop-filter:blur(3px)}
+#prefs.on{display:grid}
+.sheet.prefs{display:block;max-height:calc(100vh - 32px);overflow:auto;width:min(620px,100%)}
+.prefs h3{margin-bottom:4px}
+.prefs section{padding:16px 0;border-top:1px solid #3a2c16}
+.prefs section:first-of-type{border-top:0}
+.prefs h4{font:700 14px var(--caps);letter-spacing:.1em;color:var(--gold);margin-bottom:10px}
+.prefs small,.prefs p{color:var(--mute);font-size:15px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid #3a2c16;border-radius:3px;margin-bottom:8px;cursor:pointer}
+.opt:has(input:checked){border-color:var(--gold);background:#c9a45c12}
+.opt input{margin-top:5px;accent-color:var(--gold);width:18px;height:18px;flex:none}
+.opt b{color:var(--gold2)}
+.gauge.big{height:9px;margin:8px 0}
+.ex{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #2a2012}
+.ex div{flex:1}
+.ex b{display:block;color:var(--ink);font-size:17px}
+.ex .btn{flex:none;padding:0 14px}
 /* Import */
 #drop{position:fixed;inset:0;z-index:9;display:none;place-items:center;background:#0d0b09e6;border:3px dashed var(--gold);font:700 24px var(--caps);color:var(--gold2)}
 #drop.on{display:grid}
@@ -190,6 +209,7 @@ h1{font:700 clamp(34px,6vw,54px)/1.05 var(--caps);letter-spacing:.04em;color:var
     <div class="side-candles r" aria-hidden="true"><div class="candle" style="--ch:58px;--cw:13px"><i></i></div><div class="candle" style="--ch:92px"><i></i><b></b></div></div>
     <div class="tools">
       <input id="q" type="search" placeholder="Chercher un album…" autocomplete="off" aria-label="Rechercher">
+      <button class="ghost" id="prefBtn">Réglages</button>
       <label class="add" id="addBtn">＋ Ajouter des BD<input id="file" type="file" multiple accept=".pdf,.cbz,.zip,.html,.htm,image/*"></label>
     </div>
   </header>
@@ -210,6 +230,26 @@ h1{font:700 clamp(34px,6vw,54px)/1.05 var(--caps);letter-spacing:.04em;color:var
       <button class="btn del" id="cDel">Retirer</button>
     </div>
   </div>
+</div></div>
+
+<div id="prefs" role="dialog" aria-modal="true"><div class="sheet prefs">
+  <button class="x" id="pX" aria-label="Fermer">✕</button>
+  <h3>Réglages &amp; sauvegarde</h3>
+  <section>
+    <h4>Qualité des imports</h4>
+    <label class="opt"><input type="radio" name="qual" value="std"><span><b>Standard</b> — 1 600 px, net même zoomé. Environ 6 à 8 Mo par album.</span></label>
+    <label class="opt"><input type="radio" name="qual" value="compact"><span><b>Compacte</b> — 1 400 px, un peu plus doux en zoom. Environ 20 % plus léger.</span></label>
+    <small>S'applique aux PDF et CBZ importés ensuite ; les albums déjà rangés ne changent pas.</small>
+  </section>
+  <section>
+    <h4>Stockage</h4>
+    <div id="stTxt"></div><div class="gauge big"><i id="stG"></i></div><small id="stNote"></small>
+  </section>
+  <section>
+    <h4>Sauvegarde</h4>
+    <p>Crée un fichier par série, déjà compressé, à garder dans iCloud ou sur un ordinateur. Pour restaurer : « Ajouter des BD » puis choisir le fichier.</p>
+    <div id="exList"></div>
+  </section>
 </div></div>
 
 <div id="drop">Dépose tes BD ici</div>
@@ -243,7 +283,9 @@ h1{font:700 clamp(34px,6vw,54px)/1.05 var(--caps);letter-spacing:.04em;color:var
 <script>
 {
 const $ = s => document.querySelector(s);
-const WIDTH = 1600, COVER = 360;
+const COVER = 360;
+const QUAL = { std: { w: 1600, q: 30 }, compact: { w: 1400, q: 28 } };
+const qual = () => QUAL[store.get('qual', 'std')] || QUAL.std;
 const store = {
   get(k, d) { try { const v = localStorage.getItem('bdt:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('bdt:' + k, JSON.stringify(v)); } catch (e) {} }
@@ -430,7 +472,7 @@ function avifReady() {
 }
 const avifEncode = img => new Promise((ok, ko) => {
   const id = ++wid; pend[id] = [ok, ko];
-  avifW.postMessage({ id, data: img.data.buffer, width: img.width, height: img.height, quality: 30, speed: 7 }, [img.data.buffer]);
+  avifW.postMessage({ id, data: img.data.buffer, width: img.width, height: img.height, quality: qual().q, speed: 7 }, [img.data.buffer]);
 });
 async function encode(src, w0, h0, maxW) {
   const s = Math.min(1, maxW / w0), c = document.createElement('canvas');
@@ -465,12 +507,13 @@ function askMeta(m) {
   });
 }
 async function importImages(name, sources) {
-  const meta = { id: nid(), ...guess(name), auteurs: '', wide: [], added: Date.now() }, n = sources.length;
+  const meta = { id: nid(), ...guess(name), auteurs: '', wide: [], added: Date.now(), bytes: 0 }, n = sources.length, W = qual().w;
   for (let i = 0; i < n; i++) {
     job(meta.titre, i / n, `Page ${i + 1} / ${n}`);
     const { el, w, h, free } = await sources[i]();
     const wide = w > h * 1.1; if (wide) meta.wide.push(i);
-    await putPage(meta.id, i, await encode(el, w, h, WIDTH * (wide ? 2 : 1)));
+    const pb = await encode(el, w, h, W * (wide ? 2 : 1)); meta.bytes += pb.size;
+    await putPage(meta.id, i, pb);
     if (i === 0) meta.cover = await encode(el, w, h, COVER);
     free?.();
   }
@@ -483,7 +526,7 @@ async function importPDF(file) {
   const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise, srcs = [];
   for (let p = 1; p <= pdf.numPages; p++) srcs.push(async () => {
     const page = await pdf.getPage(p), v0 = page.getViewport({ scale: 1 });
-    const wide = v0.width > v0.height * 1.1, vp = page.getViewport({ scale: (WIDTH * (wide ? 2 : 1)) / v0.width });
+    const wide = v0.width > v0.height * 1.1, vp = page.getViewport({ scale: (qual().w * (wide ? 2 : 1)) / v0.width });
     const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
     await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise; page.cleanup();
     return { el: c, w: c.width, h: c.height, free: () => { c.width = c.height = 0; } };
@@ -500,14 +543,16 @@ async function importLibraryHTML(file) {
   job(file.name, 0, 'Lecture de la bibliothèque…');
   const doc = new DOMParser().parseFromString(await file.text(), 'text/html');
   const metas = [...doc.querySelectorAll('script.book')];
-  const have = new Set([...(await allStored()).map(b => b.src).filter(Boolean), ...[...embIds].map(i => 'lib:' + i)]);
+  const st = await allStored();
+  const have = new Set([...st.map(b => b.src).filter(Boolean), ...st.map(b => 'lib:' + b.id), ...[...embIds].map(i => 'lib:' + i)]);
   let k = 0;
   for (const s of metas) {
     const m = JSON.parse(s.textContent), src = 'lib:' + m.id; k++;
     if (have.has(src)) continue;
     const lines = (doc.getElementById('p-' + m.id)?.textContent || '').split('\n'), id = nid();
-    for (let i = 0; i < lines.length; i++) { job(m.titre, i / lines.length, `Album ${k} / ${metas.length}`); await putPage(id, i, b64blob(lines[i], 'image/avif')); }
-    await putBook({ id, src, titre: m.titre, serie: m.serie, tome: m.tome, auteurs: m.auteurs, n: lines.length, wide: m.wide || [], cover: b64blob(m.cover, 'image/avif'), added: Date.now() });
+    let bytes = 0;
+    for (let i = 0; i < lines.length; i++) { job(m.titre, i / lines.length, `Album ${k} / ${metas.length}`); const pb = b64blob(lines[i], m.mimes?.[i] || 'image/avif'); bytes += pb.size; await putPage(id, i, pb); }
+    await putBook({ id, src, titre: m.titre, serie: m.serie, tome: m.tome, auteurs: m.auteurs, n: lines.length, wide: m.wide || [], cover: b64blob(m.cover, m.coverMime || 'image/avif'), added: Date.now(), bytes });
   }
   jobDone();
 }
@@ -533,6 +578,85 @@ addEventListener('dragenter', e => { e.preventDefault(); dragN++; $('#drop').cla
 addEventListener('dragleave', () => { if (--dragN <= 0) { dragN = 0; $('#drop').classList.remove('on'); } });
 addEventListener('dragover', e => e.preventDefault());
 addEventListener('drop', e => { e.preventDefault(); dragN = 0; $('#drop').classList.remove('on'); importFiles(e.dataTransfer.files); });
+
+/* ---------- Réglages, stockage, sauvegarde ---------- */
+const fmtB = n => n >= 1e9 ? (n / 1e9).toLocaleString('fr', { maximumFractionDigits: 1 }) + ' Go' : Math.max(0.1, n / 1e6).toLocaleString('fr', { maximumFractionDigits: n < 1e7 ? 1 : 0 }) + ' Mo';
+const sizeOf = b => b.bytes || (b.emb ? Math.round((document.getElementById('p-' + b.id)?.textContent.length || 0) * .75) : 0);
+const inFrame = (() => { try { return window.top !== window; } catch (e) { return true; } })();
+async function openPrefs() {
+  document.querySelectorAll('input[name=qual]').forEach(r => r.checked = r.value === store.get('qual', 'std'));
+  $('#prefs').classList.add('on');
+  let u = 0, q = 0, pers = false;
+  try { const e = await navigator.storage.estimate(); u = e.usage || 0; q = e.quota || 0; } catch (e) {}
+  try { pers = await navigator.storage.persisted(); } catch (e) {}
+  $('#stTxt').textContent = q ? `${fmtB(u)} utilisés · ${fmtB(Math.max(0, q - u))} encore disponibles pour l'appli` : 'Information indisponible sur ce navigateur.';
+  $('#stG').style.width = q ? Math.min(100, u / q * 100).toFixed(1) + '%' : '0';
+  $('#stNote').textContent = pers ? 'Stockage protégé : le système ne l\'effacera pas de lui-même.' : 'Stockage non protégé : en cas de manque de place, le système peut le libérer. Garde tes sauvegardes à jour.';
+  const groups = {};
+  books.forEach(b => (groups[b.serie || 'Albums isolés'] ||= []).push(b));
+  const ex = $('#exList'); ex.innerHTML = '';
+  if (!books.length) { ex.innerHTML = '<small>Aucun album à sauvegarder.</small>'; return; }
+  if (inFrame) { ex.innerHTML = '<small>La sauvegarde n\'est pas possible dans cet aperçu : utilise l\'appli installée ou le fichier ouvert dans un navigateur.</small>'; return; }
+  Object.keys(groups).sort((a, b) => a.localeCompare(b, 'fr')).forEach(name => {
+    const list = groups[name].sort((a, b) => (a.tome ?? 1e9) - (b.tome ?? 1e9));
+    const tot = list.reduce((s, b) => s + sizeOf(b), 0);
+    const row = document.createElement('div'); row.className = 'ex';
+    row.innerHTML = '<div><b></b><small></small></div><button class="btn">Préparer</button>';
+    row.querySelector('b').textContent = name;
+    row.querySelector('small').textContent = list.length + (list.length > 1 ? ' albums' : ' album') + (tot ? ' · ' + fmtB(tot) : '');
+    const btn = row.querySelector('button');
+    btn.onclick = async () => {
+      if (btn.file) return saveFile(btn.file);
+      btn.disabled = true;
+      try {
+        btn.file = await exportSeries(name, list, p => btn.textContent = Math.round(p * 100) + ' %');
+        btn.textContent = 'Enregistrer le fichier'; btn.classList.add('gold');
+      } catch (e) { console.error(e); btn.textContent = 'Échec, réessayer'; }
+      btn.disabled = false;
+    };
+    ex.append(row);
+  });
+}
+$('#prefBtn').onclick = openPrefs;
+$('#pX').onclick = () => $('#prefs').classList.remove('on');
+$('#prefs').onclick = e => { if (e.target.id === 'prefs') $('#prefs').classList.remove('on'); };
+document.querySelectorAll('input[name=qual]').forEach(r => r.onchange = () => store.set('qual', r.value));
+const MARK = '<!' + '--BOOKS--' + '>';
+const blobB64 = b => new Promise((ok, ko) => { const fr = new FileReader(); fr.onload = () => ok(fr.result.slice(fr.result.indexOf(',') + 1)); fr.onerror = () => ko(fr.error); fr.readAsDataURL(b); });
+async function shellHTML() {
+  try {
+    const r = await fetch(location.href.split('#')[0], { cache: 'no-cache' }), t = await r.text();
+    if (t.includes(MARK)) return t.replace(/<script type="application\/json" class="book"[\s\S]*?(?=<!-{2}BOOKS-{2}>)/, '');
+  } catch (e) {}
+  return '<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><title>Sauvegarde BDthèque</title><body style="font-family:Georgia,serif;padding:30px"><p>Sauvegarde Ma BDthèque : à importer dans l\'appli avec « Ajouter des BD ».</p>' + MARK + '</body></html>';
+}
+async function exportSeries(name, list, onp) {
+  const total = list.reduce((s, b) => s + b.n, 0); let done = 0;
+  const parts = [];
+  for (const b of list) {
+    const id = b.emb ? b.id : (b.src?.startsWith('lib:') ? b.src.slice(4) : b.id);
+    const cb = await coverBlob(b);
+    const meta = { id, titre: b.titre, serie: b.serie || '', tome: b.tome ?? null, auteurs: b.auteurs || '', n: b.n, wide: b.wide || [], cover: await blobB64(cb), coverMime: cb.type, mimes: [] };
+    const lines = [];
+    for (let i = 0; i < b.n; i++) {
+      const pb = await pageBlob(b, i);
+      meta.mimes.push(pb?.type || 'image/avif'); lines.push(pb ? await blobB64(pb) : '');
+      onp(++done / total);
+    }
+    if (meta.mimes.every(t => t === 'image/avif')) delete meta.mimes;
+    if (meta.coverMime === 'image/avif') delete meta.coverMime;
+    parts.push(new Blob([`<script type="application/json" class="book" data-id="${id}">${JSON.stringify(meta).replace(/</g, '\\u003c')}<\/script>\n<script type="text/plain" id="p-${id}">`, lines.join('\n'), '<\/script>\n']));
+  }
+  const shell = await shellHTML(), cut = shell.indexOf(MARK);
+  const safe = name.replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'Albums';
+  return new File([shell.slice(0, cut), ...parts, shell.slice(cut)], `BDtheque - ${safe}.html`, { type: 'text/html' });
+}
+function saveFile(file) {
+  const touch = matchMedia('(pointer:coarse)').matches;
+  if (touch && navigator.canShare?.({ files: [file] })) return navigator.share({ files: [file] }).catch(() => {});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
 
 /* ---------- Lecteur ---------- */
 let book = null, urls = [], types = [], views = [], vi = 0, dbl = store.get('dbl', 'auto'), token = 0;
@@ -603,7 +727,7 @@ $('#mode').onclick = () => { dbl = useDouble() ? 'off' : 'on'; store.set('dbl', 
 $('#fs').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : rd.requestFullscreen?.().catch(() => {}); } catch (e) {} };
 addEventListener('resize', () => { if (book && dbl === 'auto') { const p = views[vi][0]; buildViews(); go(viewOf(p)); } });
 addEventListener('keydown', e => {
-  if (!book) { if (e.key === 'Escape') closeCard(); return; }
+  if (!book) { if (e.key === 'Escape') { closeCard(); $('#prefs').classList.remove('on'); } return; }
   if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); next(); }
   else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
   else if (e.key === 'Home') go(0);

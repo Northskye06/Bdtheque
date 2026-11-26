@@ -1,5 +1,5 @@
 // Ma BDthèque — mise en cache pour fonctionner hors ligne
-const VERSION = 'bdtheque-v3';
+const VERSION = 'bdtheque-v4';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
