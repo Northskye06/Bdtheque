@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f0d0b">
+<title>Ma BDthèque</title>
+<style>
+@font-face{font-family:Cinzel;font-weight:500;font-display:swap;src:url(cinzel-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Cinzel;font-weight:700;font-display:swap;src:url(cinzel-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-weight:500;font-display:swap;src:url(cormorant-garamond-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-weight:600;font-display:swap;src:url(cormorant-garamond-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-weight:700;font-display:swap;src:url(cormorant-garamond-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-weight:500;font-style:italic;font-display:swap;src:url(cormorant-garamond-latin-500-italic.woff2) format("woff2")}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BDthèque">
+<style>
+/* VOICE: une bibliothèque de château à la nuit tombée, feutrée et précieuse
+   IDEA: chaque série est un rayonnage en chêne, chaque album une reliure de cuir dorée vue par la tranche
+   PICTURE: les étagères elles-mêmes, éclairées par des bougies sur un mur de pierre
+   COLOUR and TYPE: pierre sombre, chêne brun, cuir tiré de la couverture, or vieilli ; Cinzel gravé + Cormorant Garamond
+   LAYOUT: titre gravé, puis un rayonnage par série empilé, lecteur noir plein écran */
+:root{color-scheme:dark;--stone:#151311;--ink:#efe3c8;--mute:#a8987c;--gold:#c9a45c;--gold2:#f0d79a;--wood:#3a2416;--wood2:#5a3a22;
+  --serif:"Cormorant Garamond",Garamond,Georgia,serif;--caps:Cinzel,"Trajan Pro",Georgia,serif}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--stone)}
+body{min-height:100vh;color:var(--ink);font:17px/1.45 var(--serif);overflow-x:clip;
+  background:
+    radial-gradient(120% 70% at 50% 0%,#ffae5214,#0000 60%),
+    radial-gradient(140% 100% at 50% 40%,#0000 40%,#000a 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='180'%3E%3Crect width='280' height='180' fill='%230c0b0a'/%3E%3Cg%3E%3Crect x='3' y='3' width='134' height='84' rx='5' fill='%231d1a17'/%3E%3Crect x='143' y='3' width='134' height='84' rx='5' fill='%23201c18'/%3E%3Crect x='-67' y='93' width='134' height='84' rx='5' fill='%231b1815'/%3E%3Crect x='73' y='93' width='134' height='84' rx='5' fill='%231f1b17'/%3E%3Crect x='213' y='93' width='134' height='84' rx='5' fill='%231b1815'/%3E%3C/g%3E%3C/svg%3E");
+}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(60% 45% at 12% 18%,#ff9d3c1c,#0000 70%),radial-gradient(60% 45% at 88% 18%,#ff9d3c1c,#0000 70%);
+  animation:glow 3.2s ease-in-out infinite alternate}
+@keyframes glow{0%{opacity:.75}40%{opacity:1}55%{opacity:.85}100%{opacity:.95}}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-offset:3px}
+
+#lib{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 30px) max(env(safe-area-inset-right),16px) calc(env(safe-area-inset-bottom) + 60px) max(env(safe-area-inset-left),16px)}
+header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:end;gap:18px;margin-bottom:34px}
+.brand{grid-column:2;text-align:center}
+h1{font:700 clamp(34px,6vw,54px)/1.05 var(--caps);letter-spacing:.04em;color:var(--gold2);
+  background:linear-gradient(180deg,#f7e2a6,#c9a45c 55%,#8a6a2e);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 2px 0 #000c) drop-shadow(0 0 18px #ffb35a33)}
+.sub{font:italic 500 19px var(--serif);color:var(--mute);margin-top:6px}
+.sub b{font-style:normal;color:var(--gold)}
+.tools{grid-column:1/-1;display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:8px}
+#q{height:44px;width:min(320px,100%);padding:0 16px;font:500 17px var(--serif);color:var(--ink);background:#0d0b09cc;border:1px solid #5a4526;border-radius:3px;outline:none;box-shadow:inset 0 2px 6px #000a}
+#q::placeholder{color:#8a7b62;font-style:italic}
+#q:focus{border-color:var(--gold)}
+.add{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border-radius:3px;cursor:pointer;
+  font:600 15px var(--caps);letter-spacing:.06em;color:#24170a;background:linear-gradient(#f0d79a,#c9a45c 55%,#9c7a3a);box-shadow:0 2px 0 #5a4120,0 6px 14px #000a,inset 0 1px 0 #fff6}
+.add input{display:none}
+.side-candles{display:flex;gap:10px;align-items:flex-end;height:110px}
+.side-candles.r{grid-column:3}
+
+/* Rayonnage */
+.case{position:relative;margin:0 0 42px;padding:0 18px;border-radius:4px 4px 0 0;
+  background:
+    linear-gradient(90deg,#0009,#0000 6%,#0000 94%,#0009),
+    repeating-linear-gradient(90deg,#ffffff05 0 2px,#0000 2px 9px,#00000014 9px 11px,#0000 11px 23px),
+    linear-gradient(180deg,#1b100a,#2a190f 30%,#21140c);
+  box-shadow:0 0 0 1px #000,inset 0 12px 24px #000c}
+.case::before,.case::after{content:"";position:absolute;top:-6px;bottom:-14px;width:16px;z-index:2;
+  background:linear-gradient(90deg,#2b1a0e,#6b4628 40%,#3d2616);box-shadow:0 0 10px #000c}
+.case::before{left:-8px}.case::after{right:-8px}
+.crown{position:relative;z-index:3;margin:0 -24px;height:22px;border-radius:3px;
+  background:linear-gradient(#7a5332,#4a2e19 60%,#2e1c0f);box-shadow:0 4px 8px #000c,inset 0 1px 0 #ffffff22}
+.plaque{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:3px 18px;border-radius:2px;white-space:nowrap;
+  font:700 13px/1.3 var(--caps);letter-spacing:.14em;color:#2a1a08;background:linear-gradient(#f2dc9f,#c9a45c 60%,#a17f3d);box-shadow:0 1px 0 #000a,inset 0 1px 0 #fff8,inset 0 -1px 0 #0004;max-width:calc(100% - 40px);overflow:hidden;text-overflow:ellipsis}
+.plaque small{font:500 12px var(--serif);letter-spacing:0;margin-left:8px;opacity:.75}
+.row{position:relative;display:flex;align-items:flex-end;gap:3px;padding:34px 10px 0;min-height:320px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#5a3a22 #0000}
+.plank{position:relative;z-index:3;margin:0 -24px;height:20px;border-radius:2px;
+  background:linear-gradient(#8a6038,#5a3a22 35%,#3a2416 80%,#21140b);box-shadow:0 10px 18px #000d,inset 0 1px 0 #ffffff30}
+
+/* Reliures vues par la tranche */
+.spine{position:relative;flex:none;width:var(--w,54px);height:var(--h,270px);border-radius:3px 3px 1px 1px;
+  display:flex;flex-direction:column;align-items:center;padding:14px 0 36px;gap:10px;color:#f3dfa8;
+  background:
+    linear-gradient(90deg,#0008,#ffffff12 14%,#ffffff26 26%,#0000 42%,#0000 70%,#0004 86%,#000a),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"),
+    var(--c,#4a1f1a);
+  box-shadow:inset 0 0 0 1px #0006,3px 0 5px #000b,-1px 0 0 #ffffff10;
+  transition:transform .3s cubic-bezier(.2,.8,.2,1),filter .3s}
+.spine::before,.spine::after{content:"";position:absolute;left:3px;right:3px;height:7px;
+  border-top:1.5px solid var(--gold);border-bottom:1.5px solid var(--gold);opacity:.85}
+.spine::before{top:50px}.spine::after{bottom:16px}
+.spine:hover{transform:translateY(-10px);filter:brightness(1.12)}
+.spine.out{transform:translateY(-22px);filter:brightness(1.2)}
+.tome{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font:700 14px var(--caps);color:#2a1a08;background:radial-gradient(circle at 35% 30%,#fbe6ad,#c9a45c 60%,#8a6a2e);box-shadow:0 1px 2px #000c}
+.tome.none{background:none;box-shadow:none;color:var(--gold);font-size:18px}
+.name{flex:1;margin-top:8px;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font:700 var(--fs,17px)/1.05 var(--serif);letter-spacing:.02em;text-shadow:0 1px 1px #000c;max-height:100%;text-align:center}
+.name.wrap{white-space:normal;display:block}
+.ser{flex:none;writing-mode:vertical-rl;transform:rotate(180deg);font:500 10px/1 var(--caps);letter-spacing:.1em;color:#d9be7f;opacity:.8;max-height:96px;overflow:hidden;white-space:nowrap}
+.ribbon{position:absolute;top:-2px;right:4px;width:7px;height:calc(var(--p,0) * 1%);min-height:0;max-height:72%;background:linear-gradient(#a0242a,#6e1418);
+  clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 6px),0 100%);opacity:.95;transform:translateY(-100%);transition:transform .3s}
+.spine.prog .ribbon{transform:none;height:46px}
+
+/* Bougies */
+.candle{position:relative;flex:none;width:var(--cw,15px);height:var(--ch,58px);margin:0 6px;border-radius:3px 3px 1px 1px;
+  background:linear-gradient(90deg,#b9a07a,#f4e8cc 38%,#e6d6b2 60%,#a88f68)}
+.candle::before{content:"";position:absolute;left:50%;top:-25px;width:11px;height:22px;margin-left:-5.5px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;
+  background:radial-gradient(ellipse at 50% 72%,#fff 0 14%,#ffe08a 32%,#ff9a2e 66%,#ff6a0000 72%);
+  box-shadow:0 0 16px 5px #ffb04a66,0 0 70px 26px #ff8a2a24;transform-origin:50% 90%;animation:flick 1.9s ease-in-out infinite alternate}
+.candle::after{content:"";position:absolute;left:50%;top:-5px;width:2px;height:6px;margin-left:-1px;background:#2b1c10;border-radius:1px}
+.candle i{position:absolute;left:50%;bottom:-6px;width:calc(var(--cw,15px) + 18px);height:7px;transform:translateX(-50%);border-radius:50%;
+  background:linear-gradient(#e9c97f,#9c7a3a);box-shadow:0 2px 3px #000c}
+.candle b{position:absolute;left:2px;top:0;width:5px;height:16px;border-radius:0 0 4px 4px;background:#f4e8cc}
+.row .candle{align-self:flex-end;margin:0 14px 6px auto;position:sticky;right:0}
+@keyframes flick{0%{transform:scale(1,1) rotate(-2deg)}30%{transform:scale(.94,1.06) rotate(1.5deg)}60%{transform:scale(1.04,.95) rotate(-1deg)}100%{transform:scale(.97,1.03) rotate(2deg)}}
+
+.empty{position:relative;z-index:1;text-align:center;padding:36px 20px;color:var(--mute);font-size:19px}
+.empty b{display:block;font:700 22px var(--caps);color:var(--gold2);margin-bottom:8px;letter-spacing:.05em}
+.empty p{max-width:54ch;margin:0 auto 6px}
+
+/* Fiche d'un album */
+#card{position:fixed;inset:0;z-index:8;display:none;place-items:center;padding:16px;background:#000b;backdrop-filter:blur(3px)}
+#card.on{display:grid}
+.sheet{position:relative;width:min(560px,100%);display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:22px;padding:24px;border-radius:4px;
+  background:linear-gradient(#211710,#160f0a);border:1px solid #6b5228;box-shadow:0 0 0 4px #0d0906,0 0 0 5px #4a3818,0 24px 60px #000}
+.sheet img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:2px;box-shadow:0 10px 24px #000c;background:#000}
+.sheet h3{font:700 26px/1.1 var(--serif);color:var(--gold2);text-wrap:balance}
+.sheet .meta{font:600 13px var(--caps);letter-spacing:.12em;color:var(--gold);margin-bottom:8px}
+.sheet .who{color:var(--mute);font-style:italic;margin-top:6px}
+.sheet .pg{margin-top:14px;color:var(--mute);font-size:15px}
+.gauge{height:5px;background:#000;border-radius:3px;margin-top:6px;overflow:hidden}
+.gauge i{display:block;height:100%;background:linear-gradient(90deg,#8a6a2e,#f0d79a)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.btn{height:44px;padding:0 18px;border-radius:3px;font:600 14px var(--caps);letter-spacing:.06em;border:1px solid #6b5228;color:var(--gold2)}
+.btn.gold{color:#24170a;border:0;background:linear-gradient(#f0d79a,#c9a45c 55%,#9c7a3a);box-shadow:inset 0 1px 0 #fff6}
+.btn.del{border-color:#5a2420;color:#e3a199}
+.x{position:absolute;top:8px;right:8px;width:44px;height:44px;font-size:20px;color:var(--mute)}
+@media(max-width:600px){.sheet{grid-template-columns:110px minmax(0,1fr);gap:14px;padding:18px}.sheet h3{font-size:21px}
+  header{grid-template-columns:minmax(0,1fr)}.brand{grid-column:1}.side-candles{display:none}
+  .row{min-height:290px}.spine{--h:250px}}
+
+/* Import */
+#drop{position:fixed;inset:0;z-index:9;display:none;place-items:center;background:#0d0b09e6;border:3px dashed var(--gold);font:700 24px var(--caps);color:var(--gold2)}
+#drop.on{display:grid}
+#job{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);z-index:9;width:min(400px,92vw);display:none;gap:6px;padding:14px 18px;border-radius:4px;background:#1a120c;border:1px solid #6b5228;box-shadow:0 12px 30px #000c}
+#job.on{display:grid}
+#job .pb{height:5px;background:#000;border-radius:3px;overflow:hidden}
+#job .pb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8a6a2e,#f0d79a);transition:width .2s}
+#job small{color:var(--mute)}
+#dlg{position:fixed;inset:0;z-index:10;display:none;place-items:center;padding:16px;background:#000b}
+#dlg.on{display:grid}
+#dlg form{width:min(440px,100%);display:grid;gap:12px;padding:22px;border-radius:4px;background:linear-gradient(#211710,#160f0a);border:1px solid #6b5228}
+#dlg h3{font:700 20px var(--caps);color:var(--gold2);letter-spacing:.05em}
+#dlg label{display:grid;gap:4px;font-size:15px;color:var(--mute)}
+#dlg input{height:44px;padding:0 12px;border-radius:3px;border:1px solid #5a4526;background:#0d0b09;color:var(--ink);font:500 17px var(--serif)}
+#dlg .two{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:10px}
+#dlg .acts{justify-content:flex-end;margin-top:6px}
+
+/* Lecteur */
+#rd{position:fixed;inset:0;z-index:20;display:none;background:#000;touch-action:none;user-select:none;-webkit-user-select:none;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#rd.on{display:block}
+#stage{position:absolute;inset:0;overflow:hidden}
+#view{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transform-origin:0 0;will-change:transform}
+#view img{max-height:100%;max-width:100%;object-fit:contain;display:block;pointer-events:none}
+#view.two img{max-width:50%}
+.ui{position:absolute;left:0;right:0;display:flex;align-items:center;gap:12px;transition:opacity .25s}
+#top{top:0;padding:calc(env(safe-area-inset-top) + 10px) 14px 26px;background:linear-gradient(#000d,#0000)}
+#bot{bottom:0;padding:26px 18px calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(#0000,#000d)}
+#rd.hide .ui{opacity:0;pointer-events:none}
+.ib{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#ffffff14;font-size:17px;color:#eee}
+#ttl{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:600 19px var(--serif);color:var(--gold2)}
+#sl{flex:1;height:44px;accent-color:var(--gold)}
+#pn{min-width:70px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:14px;color:#ddd}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="lib">
+  <header>
+    <div class="side-candles" aria-hidden="true"><div class="candle" style="--ch:86px"><i></i><b></b></div><div class="candle" style="--ch:62px;--cw:13px"><i></i></div></div>
+    <div class="brand">
+      <h1>Ma BDthèque</h1>
+      <div class="sub" id="count">La bibliothèque du château</div>
+    </div>
+    <div class="side-candles r" aria-hidden="true"><div class="candle" style="--ch:58px;--cw:13px"><i></i></div><div class="candle" style="--ch:92px"><i></i><b></b></div></div>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Chercher un album…" autocomplete="off" aria-label="Rechercher">
+      <label class="add" id="addBtn">＋ Ajouter des BD<input id="file" type="file" multiple accept=".pdf,.cbz,.zip,.html,.htm,image/*"></label>
+    </div>
+  </header>
+  <div id="shelves"><div class="empty" id="nojs" hidden><b>Ouvre ce fichier dans un navigateur</b><p>Cet aperçu n'exécute pas les applis : les BD sont bien dans le fichier mais ne peuvent pas s'afficher ici. Ouvre-le avec Safari, Chrome ou Firefox, ou importe-le dans l'appli Ma BDthèque avec « Ajouter des BD ».</p></div></div>
+</main>
+
+<div id="card" role="dialog" aria-modal="true"><div class="sheet">
+  <button class="x" id="cardX" aria-label="Fermer">✕</button>
+  <img id="cImg" alt="">
+  <div>
+    <div class="meta" id="cMeta"></div>
+    <h3 id="cTitle"></h3>
+    <div class="who" id="cWho"></div>
+    <div class="pg" id="cPg"></div><div class="gauge"><i id="cGauge"></i></div>
+    <div class="acts">
+      <button class="btn gold" id="cRead">Lire</button>
+      <button class="btn" id="cStart">Depuis le début</button>
+      <button class="btn del" id="cDel">Retirer</button>
+    </div>
+  </div>
+</div></div>
+
+<div id="drop">Dépose tes BD ici</div>
+<div id="job" role="status"><div id="jobT"></div><div class="pb"><i id="jobP"></i></div><small id="jobS"></small></div>
+<div id="dlg">
+  <form id="meta">
+    <h3>Infos de l'album</h3>
+    <label>Titre<input id="mT" required></label>
+    <div class="two"><label>Série<input id="mS"></label><label>Tome<input id="mN" inputmode="numeric"></label></div>
+    <label>Auteurs<input id="mA"></label>
+    <div class="acts"><button type="button" class="btn" id="mSkip">Garder tel quel</button><button class="btn gold">Valider</button></div>
+  </form>
+</div>
+
+<div id="rd">
+  <div id="stage"><div id="view"></div></div>
+  <div class="ui" id="top">
+    <button class="ib" id="close" title="Bibliothèque (Échap)" aria-label="Fermer">✕</button>
+    <div id="ttl"></div>
+    <button class="ib" id="mode" title="Simple / double page (D)" aria-label="Simple ou double page">▯▯</button>
+    <button class="ib" id="fs" title="Plein écran (F)" aria-label="Plein écran">⛶</button>
+  </div>
+  <div class="ui" id="bot">
+    <input type="range" id="sl" min="0" value="0" aria-label="Page">
+    <div id="pn"></div>
+  </div>
+</div>
+
+<!--BOOKS-->
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const WIDTH = 1600, COVER = 360;
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('bdt:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('bdt:' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const b64blob = (b64, type) => { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type }); };
+
+/* ---------- Albums intégrés au fichier ---------- */
+const embedded = [...document.querySelectorAll('script.book')].map(s => Object.assign(JSON.parse(s.textContent), { emb: true }));
+const embIds = new Set(embedded.map(b => b.id));
+const embLines = {};
+
+/* ---------- Stockage du navigateur (albums importés) ---------- */
+let dbp = null;
+function db() {
+  return dbp ||= new Promise((ok, ko) => {
+    const r = indexedDB.open('bdtheque', 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore('books', { keyPath: 'id' }); r.result.createObjectStore('pages'); };
+    r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error);
+  });
+}
+const tx = async (st, mode, fn) => { const d = await db(); return new Promise((ok, ko) => { const t = d.transaction(st, mode); const res = fn(t); t.oncomplete = () => ok(res?.result ?? res); t.onerror = () => ko(t.error); }); };
+async function pack(blob) { return { t: blob.type, b: await blob.arrayBuffer() }; } // Safari perd parfois les Blob stockés : octets bruts
+async function unpack(v) {
+  if (!v) return null;
+  if (v instanceof Blob) { try { return new Blob([await v.arrayBuffer()], { type: v.type }); } catch (e) { return null; } }
+  return new Blob([v.b], { type: v.t });
+}
+const allStored = () => tx('books', 'readonly', t => t.objectStore('books').getAll()).catch(() => []);
+const putPage = async (id, i, blob) => { const rec = await pack(blob); return tx('pages', 'readwrite', t => { t.objectStore('pages').put(rec, id + ':' + i); }); };
+const putBook = async b => { if (b.cover instanceof Blob) b.cover = await pack(b.cover); return tx('books', 'readwrite', t => { t.objectStore('books').put(b); }); };
+const delBook = b => tx(['books', 'pages'], 'readwrite', t => { t.objectStore('books').delete(b.id); t.objectStore('pages').delete(IDBKeyRange.bound(b.id + ':', b.id + ':￿')); });
+try { navigator.storage?.persist?.(); } catch (e) {}
+
+async function coverBlob(b) { return b.emb ? b64blob(b.cover, 'image/avif') : unpack(b.cover); }
+async function pageBlob(b, i) {
+  if (b.emb) { const L = embLines[b.id] ||= document.getElementById('p-' + b.id).textContent.split('\n'); return L[i] ? b64blob(L[i], 'image/avif') : null; }
+  return unpack(await tx('pages', 'readonly', t => t.objectStore('pages').get(b.id + ':' + i)).catch(() => null));
+}
+
+/* ---------- Couleur de reliure tirée de la couverture ---------- */
+const coverURL = {};
+async function coverOf(b) {
+  if (coverURL[b.id]) return coverURL[b.id];
+  const bl = await coverBlob(b);
+  return coverURL[b.id] = bl ? URL.createObjectURL(bl) : '';
+}
+function leather(r, g, bl) {
+  r /= 255; g /= 255; bl /= 255;
+  const mx = Math.max(r, g, bl), mn = Math.min(r, g, bl), d = mx - mn;
+  let h = 0;
+  if (d) h = mx === r ? ((g - bl) / d) % 6 : mx === g ? (bl - r) / d + 2 : (r - g) / d + 4;
+  h = Math.round(h * 60 + 360) % 360;
+  const s = Math.round(Math.min(.62, Math.max(.28, d / (1 - Math.abs(mx + mn - 1) || 1))) * 100);
+  return `hsl(${h} ${s}% 22%)`;
+}
+async function spineColor(b) {
+  const k = 'c:' + b.id, c = store.get(k, null);
+  if (c) return c;
+  try {
+    const url = await coverOf(b); if (!url) return null;
+    const im = new Image(); im.src = url; await im.decode();
+    const cv = document.createElement('canvas'); cv.width = cv.height = 12;
+    const g = cv.getContext('2d'); g.drawImage(im, 0, 0, 12, 12);
+    const px = g.getImageData(0, 0, 12, 12).data;
+    let best = [0, 0, 0], bs = -1, sum = [0, 0, 0];
+    for (let i = 0; i < px.length; i += 4) {
+      const [r, gg, bb] = [px[i], px[i + 1], px[i + 2]], sat = Math.max(r, gg, bb) - Math.min(r, gg, bb);
+      sum[0] += r; sum[1] += gg; sum[2] += bb;
+      if (sat > bs) { bs = sat; best = [r, gg, bb]; }
+    }
+    const avg = sum.map(v => v / 144), sa = Math.max(...avg) - Math.min(...avg);
+    const col = sa > 18 || bs < 40 ? leather(...avg) : leather(...best);
+    store.set(k, col); return col;
+  } catch (e) { return null; }
+}
+
+/* ---------- Bibliothèque ---------- */
+let books = [];
+const label = b => (b.tome != null ? 'T' + b.tome + ' · ' : '') + b.titre;
+const candle = (h, w) => `<div class="candle" aria-hidden="true" style="--ch:${h}px;--cw:${w}px"><i></i>${h > 60 ? '<b></b>' : ''}</div>`;
+
+async function renderLib() {
+  books = [...embedded, ...(await allStored()).filter(b => !(b.src && embIds.has(b.src.slice(4))))];
+  const q = $('#q').value.trim().toLowerCase();
+  const list = books.filter(b => !q || [b.titre, b.serie, b.auteurs, b.tome].join(' ').toLowerCase().includes(q));
+  const nS = new Set(books.map(b => b.serie || '')).size;
+  $('#count').innerHTML = books.length ? `<b>${books.length}</b> album${books.length > 1 ? 's' : ''} · <b>${nS}</b> série${nS > 1 ? 's' : ''}` : 'La bibliothèque du château';
+  const sh = $('#shelves'); sh.innerHTML = '';
+  if (!books.length) {
+    sh.innerHTML = `<section class="case"><div class="crown"><div class="plaque">Rayonnage vide</div></div>
+      <div class="row" style="justify-content:center;align-items:center"><div class="empty"><b>Les étagères attendent</b>
+      <p>Ajoute des BD en PDF ou CBZ, ou ton fichier <em>bibliotheque.html</em> pour tout ranger d'un coup. Tu peux aussi les déposer ici.</p></div>${candle(64, 15)}</div><div class="plank"></div></section>`;
+    return;
+  }
+  if (!list.length) { sh.innerHTML = '<div class="empty"><b>Aucun album</b><p>Rien ne correspond à cette recherche.</p></div>'; return; }
+  const reading = list.filter(b => { const p = store.get('p:' + b.id, 0); return p > 0 && p < b.n - 1; })
+    .sort((a, b) => store.get('t:' + b.id, 0) - store.get('t:' + a.id, 0));
+  if (reading.length && !q) shelf('En cours de lecture', reading, true);
+  const groups = {};
+  list.forEach(b => (groups[b.serie || 'Albums isolés'] ||= []).push(b));
+  Object.keys(groups).sort((a, b) => a.localeCompare(b, 'fr')).forEach(g =>
+    shelf(g, groups[g].sort((a, b) => (a.tome ?? 1e9) - (b.tome ?? 1e9) || a.titre.localeCompare(b.titre, 'fr'))));
+}
+function shelf(title, list, mixed) {
+  const s = document.createElement('section'); s.className = 'case';
+  s.innerHTML = `<div class="crown"><div class="plaque"></div></div><div class="row"></div><div class="plank"></div>`;
+  s.querySelector('.plaque').innerHTML = '<span></span><small></small>';
+  s.querySelector('.plaque span').textContent = title;
+  s.querySelector('.plaque small').textContent = list.length + (list.length > 1 ? ' albums' : ' album');
+  const row = s.querySelector('.row');
+  list.forEach(b => {
+    const p = store.get('p:' + b.id, 0), pct = b.n > 1 ? Math.round(p / (b.n - 1) * 100) : 0;
+    const el = document.createElement('button'); el.className = 'spine' + (p > 0 && p < b.n - 1 ? ' prog' : '');
+    el.setAttribute('aria-label', label(b) + (b.serie ? ', ' + b.serie : ''));
+    el.style.setProperty('--w', Math.round(46 + Math.min(16, (b.n || 48) / 6)) + 'px');
+    const cached = store.get('c:' + b.id, null); if (cached) el.style.setProperty('--c', cached);
+    el.innerHTML = `<span class="ribbon"></span><span class="tome"></span><span class="name"></span>${mixed && b.serie ? '<span class="ser"></span>' : ''}`;
+    const t = el.querySelector('.tome');
+    if (b.tome != null) t.textContent = b.tome; else { t.textContent = '❦'; t.classList.add('none'); }
+    const nm = el.querySelector('.name'), L = b.titre.length;
+    nm.textContent = b.titre;
+    if (L > 24) el.style.setProperty('--fs', '15px');
+    requestAnimationFrame(() => { if (nm.scrollHeight > nm.clientHeight + 2) { nm.classList.add('wrap'); el.style.setProperty('--fs', L > 40 ? '13px' : '15px'); } });
+    if (mixed && b.serie) el.querySelector('.ser').textContent = b.serie;
+    el.title = label(b) + (pct ? ` — ${pct} %` : '');
+    el.onclick = () => openCard(b, el);
+    if (!cached) spineColor(b).then(c => c && el.style.setProperty('--c', c));
+    row.append(el);
+  });
+  row.insertAdjacentHTML('beforeend', candle(54 + (title.length % 4) * 8, 14));
+  $('#shelves').append(s);
+}
+$('#q').oninput = renderLib;
+
+/* ---------- Fiche d'album ---------- */
+let cardBook = null, cardEl = null, delArmed = false;
+async function openCard(b, el) {
+  cardBook = b; cardEl = el; el.classList.add('out'); delArmed = false;
+  const p = store.get('p:' + b.id, 0), pct = b.n > 1 ? Math.round(p / (b.n - 1) * 100) : 0;
+  $('#cMeta').textContent = [b.serie, b.tome != null ? 'Tome ' + b.tome : ''].filter(Boolean).join(' · ');
+  $('#cTitle').textContent = b.titre;
+  $('#cWho').textContent = b.auteurs || '';
+  $('#cPg').textContent = p > 0 ? `Marque-page : page ${p + 1} sur ${b.n}` : `${b.n} pages · pas encore ouvert`;
+  $('#cGauge').style.width = pct + '%';
+  $('#cRead').textContent = p > 0 ? 'Reprendre' : 'Lire';
+  $('#cStart').style.display = p > 0 ? '' : 'none';
+  $('#cDel').style.display = b.emb ? 'none' : ''; $('#cDel').textContent = 'Retirer';
+  $('#cImg').src = await coverOf(b);
+  setTimeout(() => $('#card').classList.add('on'), 180);
+}
+function closeCard() { $('#card').classList.remove('on'); cardEl?.classList.remove('out'); cardBook = cardEl = null; }
+$('#cardX').onclick = closeCard;
+$('#card').onclick = e => { if (e.target.id === 'card') closeCard(); };
+$('#cRead').onclick = () => { const b = cardBook; closeCard(); openBook(b); };
+$('#cStart').onclick = () => { const b = cardBook; store.set('p:' + b.id, 0); closeCard(); openBook(b); };
+$('#cDel').onclick = async () => {
+  if (!delArmed) { delArmed = true; $('#cDel').textContent = 'Confirmer le retrait'; return; }
+  const b = cardBook; closeCard(); await delBook(b); renderLib();
+};
+
+/* ---------- Import ---------- */
+const loadScript = src => new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => ko(new Error('Module de lecture introuvable')); document.head.append(s); });
+async function needPDF() { if (!window.pdfjsLib) { await loadScript('pdf.min.js'); pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js'; } }
+async function needZip() { if (!window.JSZip) await loadScript('jszip.min.js'); }
+let fmt = null;
+async function pickFormat() {
+  if (fmt) return fmt;
+  const c = document.createElement('canvas'); c.width = c.height = 2;
+  for (const [t, q] of [['image/avif', .5], ['image/webp', .75]]) { const b = await new Promise(r => c.toBlob(r, t, q)); if (b && b.type === t) return fmt = [t, q]; }
+  return fmt = ['image/jpeg', .8];
+}
+async function encode(src, w0, h0, maxW) {
+  const [t, q] = await pickFormat();
+  const s = Math.min(1, maxW / w0), c = document.createElement('canvas');
+  c.width = Math.round(w0 * s); c.height = Math.round(h0 * s);
+  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, c.width, c.height);
+  return new Promise(r => c.toBlob(r, t, q));
+}
+function guess(name) {
+  name = name.replace(/\.(pdf|cbz|zip)$/i, '').replace(/_/g, ' ').trim();
+  const m = name.match(/^(.+?)\s*-\s*T(\d+)\s*-\s*(.+)$/i);
+  return m ? { serie: m[1].trim(), tome: +m[2], titre: m[3].trim() } : { serie: '', tome: null, titre: name };
+}
+const job = (t, p, s) => { $('#job').classList.add('on'); $('#jobT').textContent = t; $('#jobP').style.width = (p * 100) + '%'; $('#jobS').textContent = s || ''; };
+const jobDone = () => $('#job').classList.remove('on');
+const nid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+function askMeta(m) {
+  return new Promise(ok => {
+    $('#mT').value = m.titre; $('#mS').value = m.serie; $('#mN').value = m.tome ?? ''; $('#mA').value = m.auteurs || '';
+    $('#dlg').classList.add('on'); $('#mT').focus();
+    const close = save => {
+      $('#dlg').classList.remove('on');
+      if (save) Object.assign(m, { titre: $('#mT').value.trim() || m.titre, serie: $('#mS').value.trim(), tome: $('#mN').value.trim() === '' ? null : +$('#mN').value, auteurs: $('#mA').value.trim() });
+      ok(m);
+    };
+    $('#meta').onsubmit = e => { e.preventDefault(); close(true); };
+    $('#mSkip').onclick = () => close(false);
+  });
+}
+async function importImages(name, sources) {
+  const meta = { id: nid(), ...guess(name), auteurs: '', wide: [], added: Date.now() }, n = sources.length;
+  for (let i = 0; i < n; i++) {
+    job(meta.titre, i / n, `Page ${i + 1} / ${n}`);
+    const { el, w, h, free } = await sources[i]();
+    const wide = w > h * 1.1; if (wide) meta.wide.push(i);
+    await putPage(meta.id, i, await encode(el, w, h, WIDTH * (wide ? 2 : 1)));
+    if (i === 0) meta.cover = await encode(el, w, h, COVER);
+    free?.();
+  }
+  meta.n = n; jobDone();
+  await putBook(await askMeta(meta));
+}
+async function bitmap(blob) { const b = await createImageBitmap(blob); return { el: b, w: b.width, h: b.height, free: () => b.close() }; }
+async function importPDF(file) {
+  job(file.name, 0, 'Ouverture du PDF…'); await needPDF();
+  const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise, srcs = [];
+  for (let p = 1; p <= pdf.numPages; p++) srcs.push(async () => {
+    const page = await pdf.getPage(p), v0 = page.getViewport({ scale: 1 });
+    const wide = v0.width > v0.height * 1.1, vp = page.getViewport({ scale: (WIDTH * (wide ? 2 : 1)) / v0.width });
+    const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+    await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise; page.cleanup();
+    return { el: c, w: c.width, h: c.height, free: () => { c.width = c.height = 0; } };
+  });
+  await importImages(file.name, srcs); pdf.destroy();
+}
+async function importCBZ(file) {
+  job(file.name, 0, 'Ouverture de l\'archive…'); await needZip();
+  const zip = await JSZip.loadAsync(file);
+  const names = Object.keys(zip.files).filter(n => /\.(jpe?g|png|webp|avif|gif)$/i.test(n) && !zip.files[n].dir && !/__MACOSX/.test(n)).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  await importImages(file.name, names.map(n => async () => bitmap(await zip.file(n).async('blob'))));
+}
+async function importLibraryHTML(file) {
+  job(file.name, 0, 'Lecture de la bibliothèque…');
+  const doc = new DOMParser().parseFromString(await file.text(), 'text/html');
+  const metas = [...doc.querySelectorAll('script.book')];
+  const have = new Set([...(await allStored()).map(b => b.src).filter(Boolean), ...[...embIds].map(i => 'lib:' + i)]);
+  let k = 0;
+  for (const s of metas) {
+    const m = JSON.parse(s.textContent), src = 'lib:' + m.id; k++;
+    if (have.has(src)) continue;
+    const lines = (doc.getElementById('p-' + m.id)?.textContent || '').split('\n'), id = nid();
+    for (let i = 0; i < lines.length; i++) { job(m.titre, i / lines.length, `Album ${k} / ${metas.length}`); await putPage(id, i, b64blob(lines[i], 'image/avif')); }
+    await putBook({ id, src, titre: m.titre, serie: m.serie, tome: m.tome, auteurs: m.auteurs, n: lines.length, wide: m.wide || [], cover: b64blob(m.cover, 'image/avif'), added: Date.now() });
+  }
+  jobDone();
+}
+async function importFiles(files) {
+  files = [...files];
+  const imgs = files.filter(f => f.type.startsWith('image/'));
+  try {
+    for (const f of files) {
+      if (/\.pdf$/i.test(f.name)) await importPDF(f);
+      else if (/\.(cbz|zip)$/i.test(f.name)) await importCBZ(f);
+      else if (/\.html?$/i.test(f.name)) await importLibraryHTML(f);
+    }
+    if (imgs.length) {
+      imgs.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+      await importImages(imgs[0].name.replace(/[\s_-]*\d+\.\w+$/, '') || 'Album', imgs.map(f => () => bitmap(f)));
+    }
+  } catch (e) { console.error(e); job('Import impossible', 0, String(e.message || e)); setTimeout(jobDone, 6000); }
+  renderLib();
+}
+$('#file').onchange = e => { importFiles(e.target.files); e.target.value = ''; };
+let dragN = 0;
+addEventListener('dragenter', e => { e.preventDefault(); dragN++; $('#drop').classList.add('on'); });
+addEventListener('dragleave', () => { if (--dragN <= 0) { dragN = 0; $('#drop').classList.remove('on'); } });
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', e => { e.preventDefault(); dragN = 0; $('#drop').classList.remove('on'); importFiles(e.dataTransfer.files); });
+
+/* ---------- Lecteur ---------- */
+let book = null, urls = [], types = [], views = [], vi = 0, dbl = store.get('dbl', 'auto'), token = 0;
+const view = $('#view'), rd = $('#rd');
+async function pageURL(i) {
+  if (!book || i < 0 || i >= book.n) return null;
+  if (urls[i]) return urls[i];
+  const id = book.id, blob = await pageBlob(book, i);
+  if (!book || book.id !== id || !blob) return null;
+  types[i] = blob.type;
+  return urls[i] ||= URL.createObjectURL(blob);
+}
+const fmtOf = i => (types[i] || '?').split('/').pop().toUpperCase();
+const useDouble = () => dbl === 'auto' ? innerWidth > innerHeight * 1.15 : dbl === 'on';
+function buildViews() {
+  views = [];
+  const wide = new Set(book.wide || []);
+  if (!useDouble()) { for (let i = 0; i < book.n; i++) views.push([i]); return; }
+  let i = 0; views.push([i++]);
+  while (i < book.n) {
+    if (wide.has(i) || i === book.n - 1 || wide.has(i + 1)) views.push([i++]);
+    else { views.push([i, i + 1]); i += 2; }
+  }
+}
+const viewOf = p => Math.max(0, views.findIndex(v => v.includes(p)));
+function openBook(b) {
+  book = b; urls = []; types = [];
+  $('#ttl').textContent = label(b);
+  $('#sl').max = b.n - 1;
+  buildViews();
+  rd.classList.add('on'); rd.classList.remove('hide');
+  go(viewOf(store.get('p:' + b.id, 0)));
+  setTimeout(() => rd.classList.add('hide'), 1800);
+}
+function closeBook() {
+  if (!book) return;
+  urls.forEach(u => u && URL.revokeObjectURL(u));
+  urls = []; book = null;
+  rd.classList.remove('on'); view.innerHTML = '';
+  try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+  renderLib();
+}
+async function go(n) {
+  if (!book) return;
+  vi = Math.max(0, Math.min(views.length - 1, n));
+  const my = ++token, v = views[vi], first = v[0];
+  resetZoom();
+  $('#sl').value = first;
+  $('#pn').textContent = v.map(i => i + 1).join('-') + ' / ' + book.n;
+  store.set('p:' + book.id, first); store.set('t:' + book.id, Date.now());
+  const srcs = await Promise.all(v.map(pageURL));
+  if (my !== token) return;
+  view.className = v.length === 2 ? 'two' : '';
+  view.innerHTML = '';
+  srcs.forEach((s, k) => {
+    const im = new Image(); im.alt = '';
+    im.onerror = () => { const d = document.createElement('div'); d.style.cssText = 'color:#ccc;padding:24px;text-align:center;max-width:420px'; d.textContent = s ? `Ce navigateur n'arrive pas à afficher la page ${v[k] + 1} (format ${fmtOf(v[k])}).` : `Page ${v[k] + 1} introuvable : retire l'album et réimporte-le.`; im.replaceWith(d); };
+    if (s) im.src = s; else setTimeout(im.onerror);
+    view.append(im);
+  });
+  for (const i of [...(views[vi + 1] || []), ...(views[vi - 1] || []), ...(views[vi + 2] || [])]) { const u = await pageURL(i); if (u) { const im = new Image(); im.src = u; } }
+  urls.forEach((u, i) => { if (u && Math.abs(i - first) > 8) { URL.revokeObjectURL(u); urls[i] = null; } });
+}
+const next = () => go(vi + 1), prev = () => go(vi - 1);
+$('#close').onclick = closeBook;
+$('#sl').oninput = e => go(viewOf(+e.target.value));
+$('#mode').onclick = () => { dbl = useDouble() ? 'off' : 'on'; store.set('dbl', dbl); const p = views[vi][0]; buildViews(); go(viewOf(p)); };
+$('#fs').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : rd.requestFullscreen?.().catch(() => {}); } catch (e) {} };
+addEventListener('resize', () => { if (book && dbl === 'auto') { const p = views[vi][0]; buildViews(); go(viewOf(p)); } });
+addEventListener('keydown', e => {
+  if (!book) { if (e.key === 'Escape') closeCard(); return; }
+  if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
+  else if (e.key === 'Home') go(0);
+  else if (e.key === 'End') go(views.length - 1);
+  else if (e.key === 'Escape' && !document.fullscreenElement) closeBook();
+  else if (e.key === 'f') $('#fs').click();
+  else if (e.key === 'd') $('#mode').click();
+});
+
+/* ---------- Gestes ---------- */
+let z = 1, ox = 0, oy = 0;
+const stage = $('#stage'), pts = new Map();
+const apply = () => { view.style.transform = `translate(${ox}px,${oy}px) scale(${z})`; };
+function clamp() { const W = stage.clientWidth, H = stage.clientHeight; ox = Math.min(0, Math.max(W - W * z, ox)); oy = Math.min(0, Math.max(H - H * z, oy)); }
+function zoomAt(nz, cx, cy) { nz = Math.max(1, Math.min(5, nz)); ox = cx - (cx - ox) * nz / z; oy = cy - (cy - oy) * nz / z; z = nz; if (z === 1) ox = oy = 0; clamp(); apply(); }
+function resetZoom() { z = 1; ox = oy = 0; apply(); }
+let start = null, pinch = null, lastTap = 0, tapTimer = null, moved = false;
+stage.addEventListener('pointerdown', e => {
+  stage.setPointerCapture(e.pointerId);
+  pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pts.size === 1) { start = { x: e.clientX, y: e.clientY, ox, oy, t: Date.now() }; moved = false; }
+  if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 }; moved = true; }
+});
+stage.addEventListener('pointermove', e => {
+  if (!pts.has(e.pointerId)) return;
+  pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch && pts.size === 2) { const [a, b] = [...pts.values()]; zoomAt(pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, pinch.cx, pinch.cy); }
+  else if (start && pts.size === 1) {
+    const dx = e.clientX - start.x, dy = e.clientY - start.y;
+    if (Math.abs(dx) > 8 || Math.abs(dy) > 8) moved = true;
+    if (z > 1) { ox = start.ox + dx; oy = start.oy + dy; clamp(); apply(); }
+  }
+});
+const end = e => {
+  if (!pts.has(e.pointerId)) return;
+  pts.delete(e.pointerId);
+  if (pinch) { if (pts.size < 2) pinch = null; if (pts.size === 1) { const p = [...pts.values()][0]; start = { x: p.x, y: p.y, ox, oy, t: Date.now() }; } return; }
+  if (!start || pts.size) return;
+  const dx = e.clientX - start.x, dy = e.clientY - start.y;
+  if (moved) { if (z === 1 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) && Date.now() - start.t < 600) dx < 0 ? next() : prev(); start = null; return; }
+  const now = Date.now(), x = e.clientX;
+  if (now - lastTap < 280) { clearTimeout(tapTimer); lastTap = 0; z > 1 ? resetZoom() : zoomAt(2.5, x, e.clientY); }
+  else {
+    lastTap = now;
+    tapTimer = setTimeout(() => { if (z > 1) return; const W = stage.clientWidth; if (x > W * .7) next(); else if (x < W * .3) prev(); else rd.classList.toggle('hide'); }, 280);
+  }
+  start = null;
+};
+stage.addEventListener('pointerup', end);
+stage.addEventListener('pointercancel', end);
+stage.addEventListener('wheel', e => {
+  e.preventDefault();
+  if (e.ctrlKey) zoomAt(z * Math.exp(-e.deltaY / 200), e.clientX, e.clientY);
+  else if (z > 1) { ox -= e.deltaX; oy -= e.deltaY; clamp(); apply(); }
+  else if (Math.abs(e.deltaY) > 20 || Math.abs(e.deltaX) > 20) { if (stage._w) return; stage._w = setTimeout(() => stage._w = null, 250); (e.deltaY || e.deltaX) > 0 ? next() : prev(); }
+}, { passive: false });
+
+renderLib();
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
