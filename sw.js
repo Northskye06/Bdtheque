@@ -1,9 +1,9 @@
 // Ma BDthèque — mise en cache pour fonctionner hors ligne
-const VERSION = 'bdtheque-v2';
+const VERSION = 'bdtheque-v3';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
-  'pdf.min.js', 'pdf.worker.min.js', 'jszip.min.js',
+  'pdf.min.js', 'pdf.worker.min.js', 'jszip.min.js', 'avifworker.js', 'avif_enc.wasm',
   'cinzel-latin-500-normal.woff2', 'cinzel-latin-700-normal.woff2',
   'cormorant-garamond-latin-500-normal.woff2', 'cormorant-garamond-latin-600-normal.woff2',
   'cormorant-garamond-latin-700-normal.woff2', 'cormorant-garamond-latin-500-italic.woff2'

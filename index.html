@@ -415,12 +415,33 @@ async function pickFormat() {
   for (const [t, q] of [['image/avif', .5], ['image/webp', .75]]) { const b = await new Promise(r => c.toBlob(r, t, q)); if (b && b.type === t) return fmt = [t, q]; }
   return fmt = ['image/jpeg', .8];
 }
+// Encodeur AVIF embarqué (avifworker.js + avif_enc.wasm) ; repli sur le canvas du navigateur s'il manque
+let avifW = null, avifOK = null, wid = 0;
+const pend = {};
+function avifReady() {
+  if (avifOK !== null) return avifOK;
+  try {
+    avifW = new Worker('avifworker.js');
+    avifW.onmessage = e => { const p = pend[e.data.id]; delete pend[e.data.id]; if (!p) return; e.data.err ? p[1](new Error(e.data.err)) : p[0](new Blob([e.data.buf], { type: 'image/avif' })); };
+    avifW.onerror = ev => { ev.preventDefault?.(); avifOK = false; for (const k in pend) { pend[k][1](new Error('encodeur indisponible')); delete pend[k]; } };
+    avifOK = true;
+  } catch (e) { avifOK = false; }
+  return avifOK;
+}
+const avifEncode = img => new Promise((ok, ko) => {
+  const id = ++wid; pend[id] = [ok, ko];
+  avifW.postMessage({ id, data: img.data.buffer, width: img.width, height: img.height, quality: 30, speed: 7 }, [img.data.buffer]);
+});
 async function encode(src, w0, h0, maxW) {
-  const [t, q] = await pickFormat();
   const s = Math.min(1, maxW / w0), c = document.createElement('canvas');
   c.width = Math.round(w0 * s); c.height = Math.round(h0 * s);
-  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, c.width, c.height);
-  return new Promise(r => c.toBlob(r, t, q));
+  const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, c.width, c.height);
+  if (avifReady()) {
+    try { const b = await avifEncode(g.getImageData(0, 0, c.width, c.height)); c.width = c.height = 0; return b; }
+    catch (e) { avifOK = false; }
+  }
+  const [t, q] = await pickFormat();
+  return new Promise(r => c.toBlob(b => { r(b); c.width = c.height = 0; }, t, q));
 }
 function guess(name) {
   name = name.replace(/\.(pdf|cbz|zip)$/i, '').replace(/_/g, ' ').trim();
